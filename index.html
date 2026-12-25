@@ -4,310 +4,265 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Iker López — Infrastructure Engineer</title>
+    <title>Iker López</title>
     <meta name="description"
-        content="Iker López — Infrastructure & systems engineer. Docker, Kubernetes, IaC and low-level systems. Query the console to explore projects and credentials.">
+        content="Iker López, computer engineer. Climb a 3D tower of what I've built: assembly, a factory line, forecasting, microservices, a GPT running in your browser, LiDAR and a homelab.">
     <meta name="author" content="Iker López">
-    <meta name="theme-color" content="#0B0E0D">
-    <meta name="color-scheme" content="dark">
-
+    <meta name="theme-color" content="#ffffff">
     <link rel="canonical" href="https://ikerlopdev.github.io/PERS-SITE/">
 
-    <!-- Open Graph / social -->
     <meta property="og:type" content="website">
     <meta property="og:url" content="https://ikerlopdev.github.io/PERS-SITE/">
-    <meta property="og:title" content="Iker López — Infrastructure Engineer">
-    <meta property="og:description"
-        content="Field control console: infrastructure, systems and scalability. Type a command to explore.">
-    <meta property="og:locale" content="en">
-    <meta property="og:locale:alternate" content="es">
-    <meta property="og:image" content="https://ikerlopdev.github.io/PERS-SITE/images/og.png">
+    <meta property="og:title" content="Iker López">
+    <meta property="og:description" content="Everything I've built, as a tower you can climb.">
+    <meta property="og:image" content="https://ikerlopdev.github.io/PERS-SITE/images/og-stack.png">
     <meta property="og:image:width" content="1200">
     <meta property="og:image:height" content="630">
-    <meta property="og:image:alt" content="Iker López — Infrastructure Engineer. Field control console.">
     <meta name="twitter:card" content="summary_large_image">
-    <meta name="twitter:title" content="Iker López — Infrastructure Engineer">
-    <meta name="twitter:description" content="Field control console: infrastructure, systems and scalability.">
-    <meta name="twitter:image" content="https://ikerlopdev.github.io/PERS-SITE/images/og.png">
 
     <link rel="icon" href="favicon.svg" type="image/svg+xml">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link
-        href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700&family=Space+Grotesk:wght@400;500;700&display=swap"
+    <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@100..125,400..900&display=swap"
         rel="stylesheet">
     <link rel="stylesheet" href="./style.css">
-    <script src="./script.js" defer></script>
+    <script type="importmap">
+        { "imports": { "three": "./vendor/three.module.min.js" } }
+    </script>
+    <script type="module" src="./js/main.js"></script>
 </head>
 
 <body>
-    <a class="skip-link" href="#main">Skip to content</a>
+    <div id="wipe"></div>
+    <canvas id="scene" aria-hidden="true"></canvas>
 
-    <!-- ================= HEADER / IDENTITY ================= -->
-    <header class="site-header panel" role="banner">
-        <div class="identity">
-            <p class="eyebrow">PORTFOLIO · REV 2.5</p>
-            <h1 id="mainTitle" class="identity-name">IKER&nbsp;LÓPEZ</h1>
-            <p class="identity-role" data-esp="Infraestructura · Sistemas · Escalabilidad"
-                data-eng="Infrastructure · Systems · Scalability">Infrastructure · Systems · Scalability</p>
-        </div>
+    <nav aria-label="Floors"></nav>
+    <button id="lang" type="button" aria-label="Cambiar a español">ES</button>
 
-        <div class="status-strip" aria-label="Status">
-            <span class="status-item status-online"><span class="led led--on" aria-hidden="true"></span> ONLINE</span>
-            <span class="status-item" id="clock" aria-label="Local time">--:--:--</span>
-            <span class="status-item">ES · UTC+1</span>
-            <label class="lang-switch" for="langSwitch" title="Language">
-                <span class="lang-label" data-side="esp">ES</span>
-                <input type="checkbox" id="langSwitch" aria-label="Toggle language English / Spanish" checked>
-                <span class="lang-track" aria-hidden="true"><span class="lang-thumb"></span></span>
-                <span class="lang-label" data-side="eng">EN</span>
-            </label>
-        </div>
-    </header>
-
-    <main id="main" class="grid">
-
-        <!-- ================= CONSOLE (signature) ================= -->
-        <section class="panel console" id="console" aria-label="Interactive terminal">
-            <div class="panel-head">
-                <span class="eyebrow">TTY1 · CONSOLE</span>
-                <span class="conn"><span class="led led--on" aria-hidden="true"></span> session</span>
+    <main>
+        <section id="top" data-view="cover">
+            <div class="copy">
+                <h1>Iker López</h1>
+                <p data-es="Esta página se apoya en todo lo que he construido. Baja al portal y subimos.">This page
+                    stands on everything I've built. Scroll down to the lobby and we'll climb.</p>
             </div>
-            <div class="term-screen">
-                <div class="term-output" id="termOutput" role="log" aria-live="polite" aria-atomic="false"
-                    aria-label="Terminal output"></div>
-                <form class="term-prompt" id="termForm" autocomplete="off">
-                    <label class="term-ps1" for="termInput">iker@portfolio:~$</label>
-                    <input class="term-input" id="termInput" name="termInput" type="text" autocomplete="off"
-                        autocapitalize="off" autocorrect="off" spellcheck="false"
-                        aria-label="Type a command, e.g. help">
-                    <span class="term-caret" aria-hidden="true"></span>
+        </section>
+
+        <!-- La torre se monta sola con estas secciones, de abajo arriba.
+             data-floor="x" es un piso y su maqueta está en js/layers/x.js.
+             Para quitar un piso, ponle hidden a su <section>. Para cambiar el orden, muévela. -->
+        <section id="about" data-floor="bio" style="--bg: #b79bff">
+            <div class="copy">
+                <h2 data-es="Soy Iker y construyo lo que no se ve">I'm Iker, I build what you don't see</h2>
+                <p data-es="Ingeniero informático. Ahora hago dos cosas a la vez: estudiar un máster y trabajar con datos industriales.">
+                    Computer engineer. Right now I'm doing two things at once: a master's and industrial data.</p>
+                <!-- Para añadir una etapa, copia un <li> y ponlo arriba de su línea. class="now" marca lo actual.
+                     Los escalones de la maqueta están en STEPS, en js/layers/bio.js -->
+                <div class="timelines">
+                    <div>
+                        <h3 data-es="Formación">Education</h3>
+                        <ol>
+                            <li class="now">
+                                <span>2026 – 2028</span>
+                                <strong>Mondragon Unibertsitatea</strong>
+                                <span data-es="Máster en Análisis de Datos, Ciberseguridad y Cloud">MSc in Data Analytics, Cybersecurity and Cloud</span>
+                            </li>
+                            <li>
+                                <span>2022 – 2026</span>
+                                <strong>UPV/EHU</strong>
+                                <span data-es="Grado en Ingeniería Informática">Degree in Computer Engineering</span>
+                            </li>
+                        </ol>
+                    </div>
+                    <div>
+                        <h3 data-es="Experiencia">Experience</h3>
+                        <ol>
+                            <li class="now">
+                                <span data-es="2026 – hoy">2026 – now</span>
+                                <strong>Mercedes-Benz Vitoria</strong>
+                                <span data-es="Formación dual: datos industriales, automatización y ML">Dual internship: industrial data, automation and ML</span>
+                            </li>
+                            <li>
+                                <span>2026</span>
+                                <strong>Abaktech</strong>
+                                <span data-es="Prácticas de ingeniería de software">Software engineering internship</span>
+                            </li>
+                        </ol>
+                    </div>
+                </div>
+                <p data-es="Cada piso de arriba lo construí por el camino. Subimos.">Every floor above is something I
+                    built along the way. Going up.</p>
+            </div>
+        </section>
+
+        <section id="assembly" data-floor="washer" style="--bg: #16131a; --ink: #fff">
+            <div class="copy">
+                <p class="when" data-es="Otoño de 2025 · Último curso de carrera">Autumn 2025 · Final year of my degree</p>
+                <h2 data-es="Una lavadora en ensamblador">A washing machine in assembly</h2>
+                <p data-es="Se empieza por abajo del todo: una máquina de estados, unos registros y nada más donde agarrarse. Los ocho pilotos son el estado, en binario.">
+                    You start at the very bottom: a state machine, a few registers and nothing else to hold on to. The
+                    eight lights are the state, in binary.</p>
+                <div class="try">
+                    <button type="button" data-action data-es="Centrifugar">Spin it</button>
+                    <output></output>
+                </div>
+                <a href="https://github.com/IkerLopDev/ASM_WASHING_MACHINE" target="_blank" rel="noreferrer"
+                    data-es="Ver el proyecto en GitHub">See the project on GitHub</a>
+            </div>
+        </section>
+
+        <section id="factory" data-floor="factory" style="--bg: #ffc21a">
+            <div class="copy">
+                <p class="when" data-es="Diciembre de 2025">December 2025</p>
+                <h2 data-es="Código que mueve cosas">Code that moves things</h2>
+                <p data-es="La misma idea, estados y sensores, pero moviendo piezas: una línea Festo MecLab de tres estaciones que programé con PLC. Menos de un año después entré en una fábrica de verdad, la de Mercedes-Benz en Vitoria.">
+                    The same idea, states and sensors, but moving things: a three-station Festo MecLab line I programmed
+                    with PLCs. Less than a year later I walked into a real factory, Mercedes-Benz in Vitoria.</p>
+                <div class="try">
+                    <button type="button" data-action data-es="Parada de emergencia">Emergency stop</button>
+                    <output></output>
+                </div>
+                <a href="https://github.com/IkerLopDev/PLC_MECLAB_FESTO_3_STATION" target="_blank" rel="noreferrer"
+                    data-es="Ver el proyecto en GitHub">See the project on GitHub</a>
+            </div>
+        </section>
+
+        <section id="data" data-floor="data" style="--bg: #ff5d47">
+            <div class="copy">
+                <p class="when" data-es="Primavera de 2026">Spring 2026</p>
+                <h2 data-es="Predecir y admitir la duda">Forecasts that admit doubt</h2>
+                <p data-es="Las máquinas dejan datos, y los datos se pueden adelantar. En mis prácticas construí un servicio que predice lo que van a medir unos sensores. No da un número, da una banda: para cada horizonte, tres modelos estiman el valor bajo, el probable y el alto. Si está bien calibrada, la realidad cae dentro el 80 % de las veces.">
+                    Machines leave data behind, and data can be predicted. During my internship I built a service that
+                    predicts what sensors are about to read. It doesn't give a number, it gives a band: for each horizon, three models estimate the low, the likely
+                    and the high value. If it's well calibrated, reality lands inside 80% of the time.</p>
+                <p class="small" data-es="Aquí se mide en directo: PICP es cuántas veces acierta y MPIW, lo ancha que tiene que ser. Es una recreación con datos simulados.">
+                    Measured live here: PICP is how often it's right, MPIW how wide it has to be. This is a recreation
+                    with simulated data.</p>
+                <div class="try">
+                    <button type="button" data-action data-es="Romper la predicción">Break the forecast</button>
+                    <output></output>
+                </div>
+            </div>
+        </section>
+
+        <section id="saga" data-floor="saga" style="--bg: #7ddcff">
+            <div class="copy">
+                <p class="when" data-es="Otoño de 2026 · Máster">Autumn 2026 · Master's</p>
+                <h2 data-es="Siete servicios, ningún rollback">Seven services, no rollback</h2>
+                <p data-es="Un servicio es fácil. Siete, no tanto: cada uno tiene su propia base de datos, así que ninguna transacción los cubre a todos. Un orquestador lleva cada pedido paso a paso y, si algo falla a mitad, manda deshacer lo anterior.">
+                    One service is easy. Seven, not so much: each has its own database, so no transaction covers them
+                    all. An orchestrator takes every order step by step and, if something fails halfway, has the earlier steps undone.</p>
+                <p class="extra" data-es="El resto de la arquitectura está para aguantar cuando una pieza se cae.">
+                    The rest of the architecture is there to hold when a piece goes down.</p>
+                <p class="small" data-es="FastAPI, RabbitMQ, HAProxy, Consul, InfluxDB y MongoDB. Proyecto en grupo del máster, al que ahora sumamos honeypots y detección de ataques con ML.">
+                    FastAPI, RabbitMQ, HAProxy, Consul, InfluxDB and MongoDB. Group project from the master's, now
+                    getting honeypots and ML attack detection.</p>
+                <div class="try">
+                    <button type="button" data-action data-es="Ponlo a prueba">Put it to the test</button>
+                    <output></output>
+                </div>
+            </div>
+        </section>
+
+        <section id="model" data-floor="model" style="--bg: #ff9fcc">
+            <div class="copy">
+                <p class="when" data-es="Diciembre de 2026">December 2026</p>
+                <h2 data-es="Un GPT entero en esta pestaña">A whole GPT in this tab</h2>
+                <p data-es="Un transformer de 1.063.680 parámetros, entrenado desde cero con actas del Parlamento Europeo. Los pesos ocupan 1 MB en int8 y el cálculo lo hace tu navegador, sin servidor.">
+                    A 1,063,680-parameter transformer, trained from scratch on European Parliament transcripts. The
+                    weights are 1 MB of int8 and your browser does the maths, no server involved.</p>
+                <p class="extra" data-es="Las columnas de colores son la atención: cuánto mira cada una de sus cuatro cabezas a esa palabra.">
+                    The coloured columns are attention: how hard each of its four heads is looking at that word.</p>
+                <p id="speech" lang="es"></p>
+                <form id="ask" class="try">
+                    <input id="prompt" type="text" lang="es" value="Señor Presidente," maxlength="80"
+                        aria-label="Start of the sentence, in Spanish" autocomplete="off">
+                    <button data-es="Que siga">Continue it</button>
                 </form>
-            </div>
-            <div class="term-chips" id="termChips" aria-label="Quick commands">
-                <button type="button" class="chip" data-cmd="help">help</button>
-                <button type="button" class="chip" data-cmd="about">about</button>
-                <button type="button" class="chip" data-cmd="projects">projects</button>
-                <button type="button" class="chip" data-cmd="skills">skills</button>
-                <button type="button" class="chip" data-cmd="certs">certs</button>
-                <button type="button" class="chip" data-cmd="contact">contact</button>
+                <output></output>
+                <p class="small extra" data-es="Perplejidad 37 en test, frente a 78 de un modelo de bigramas. Suena a eurodiputado y no sabe nada.">
+                    Test perplexity 37, against 78 for a bigram model. It only speaks Spanish, sounds like an MEP and
+                    knows nothing.</p>
             </div>
         </section>
 
-        <!-- ================= ABOUT ================= -->
-        <section class="panel about" id="about" aria-labelledby="aboutHeading">
-            <p class="eyebrow">§ 01 · ABOUT</p>
-            <h2 id="aboutHeading" class="section-title" data-esp="Sobre mí" data-eng="About">About</h2>
-            <p id="aboutText" class="about-text"
-                data-esp="Ingeniero informático especializado en infraestructura, sistemas operativos y escalabilidad. Con sólida formación que abarca desde lenguajes de bajo nivel hasta tecnologías cloud modernas, diseño y construyo soluciones robustas, seguras y eficientes. Domino Docker, Kubernetes, microservicios, automatización e Infrastructure as Code. Programo en Python, Java, Kotlin y Bash. Apasionado por el aprendizaje continuo, aplico la misma mentalidad de optimización tanto en sistemas complejos como en cualquier desafío multidisciplinar. Busco contribuir a organizaciones que necesiten infraestructuras escalables donde la tecnología resuelva problemas reales."
-                data-eng="Software engineer specialized in infrastructure, operating systems and scalability. With expertise ranging from low-level languages to modern cloud technologies, I design and build robust, secure and efficient solutions. I work with Docker, Kubernetes, microservices, automation and Infrastructure as Code, and I code in Python, Java, Kotlin and Bash. Passionate about continuous learning, I apply the same optimization mindset to complex systems and any multidisciplinary challenge — contributing to organizations that need scalable infrastructure where technology solves real problems.">
-                Software engineer specialized in infrastructure, operating systems and scalability.</p>
-
-            <dl class="spec">
-                <div class="spec-row">
-                    <dt>ROLE</dt>
-                    <span class="leader" aria-hidden="true"></span>
-                    <dd data-esp="Ingeniero de Infraestructura" data-eng="Infrastructure Engineer">Infrastructure
-                        Engineer</dd>
+        <section id="road" data-floor="road" style="--bg: #22b573">
+            <div class="copy">
+                <p class="when" data-es="Navidad de 2026">Christmas 2026</p>
+                <h2 data-es="Una carretera real, para correr">A real road, made to race</h2>
+                <p data-es="Creé una pista 3D para Assetto Corsa a partir de datos reales: 17 km de carretera sacados de 316 millones de puntos LiDAR, fotos aéreas y el Catastro. Los 47.204 árboles salen de las copas que detectó el láser.">
+                    I built a 3D track for Assetto Corsa out of real data: 17 km of road taken from 316 million LiDAR
+                    points, aerial photos and the land registry. Its 47,204 trees come from the crowns the laser picked
+                    up.</p>
+                <p class="small" data-es="Python, GDAL, PDAL y Blender. El relieve y el trazado que ves son los reales, con la altura por cuatro. Datos: PNOA, CC BY 4.0 scne.es.">
+                    Python, GDAL, PDAL and Blender. The terrain and the route you see are the real ones, with height
+                    times four. Data: PNOA, CC BY 4.0 scne.es.</p>
+                <div class="try">
+                    <button type="button" data-action data-es="Volver a escanear">Scan it again</button>
+                    <output></output>
                 </div>
-                <div class="spec-row">
-                    <dt>STACK</dt>
-                    <span class="leader" aria-hidden="true"></span>
-                    <dd>Docker · Kubernetes · IaC · Microservices</dd>
-                </div>
-                <div class="spec-row">
-                    <dt>LANG</dt>
-                    <span class="leader" aria-hidden="true"></span>
-                    <dd>Python · Java · Kotlin · Bash</dd>
-                </div>
-                <div class="spec-row">
-                    <dt>FOCUS</dt>
-                    <span class="leader" aria-hidden="true"></span>
-                    <dd data-esp="Sistemas escalables y seguros" data-eng="Scalable, secure systems">Scalable, secure
-                        systems</dd>
-                </div>
-            </dl>
+            </div>
         </section>
 
-        <!-- ================= CONTACT ================= -->
-        <section class="panel contact" id="contact" aria-labelledby="contactHeading">
-            <p class="eyebrow">§ 04 · CONTACT</p>
-            <h2 id="contactHeading" class="section-title" data-esp="Contacto" data-eng="Connect">Connect</h2>
-            <ul class="contact-list">
-                <li>
-                    <a class="contact-row" href="https://github.com/IkerLopDev" target="_blank" rel="noreferrer">
-                        <img class="link-icon" src="./images/github(1).png" alt="" aria-hidden="true">
-                        <span class="contact-label">GitHub</span>
-                        <span class="leader" aria-hidden="true"></span>
-                        <span class="contact-handle">@IkerLopDev ↗</span>
-                    </a>
-                </li>
-                <li>
-                    <a class="contact-row" href="https://www.linkedin.com/in/ikerlopdev" target="_blank"
-                        rel="noreferrer">
-                        <img class="link-icon" src="./images/linkedin.png" alt="" aria-hidden="true">
-                        <span class="contact-label">LinkedIn</span>
-                        <span class="leader" aria-hidden="true"></span>
-                        <span class="contact-handle">@ikerlopdev ↗</span>
-                    </a>
-                </li>
-            </ul>
-        </section>
-
-        <!-- ================= PROJECTS ================= -->
-        <section class="panel projects" id="projects" aria-labelledby="projectsHeading">
-            <p class="eyebrow">§ 02 · PROJECTS</p>
-            <h2 id="projectsHeading" class="section-title" data-esp="Proyectos" data-eng="Projects">Projects</h2>
-
-            <div class="project-grid">
-                <!-- PRJ-01 -->
-                <article class="project-card" data-url="https://github.com/IkerLopDev/ASM_WASHING_MACHINE">
-                    <div class="project-thumb"><img src="./images/asmwashmachine.jpg"
-                            alt="Washing-machine state diagram rendered for an assembly project" loading="lazy"></div>
-                    <div class="project-meta">
-                        <span class="part-no">PRJ-01</span>
-                        <h3>Assembly Washing Machine</h3>
-                        <p data-esp="Simulación de una lavadora mediante una máquina de estados en ensamblador."
-                            data-eng="Washing-machine simulation driven by a state machine written in assembly.">
-                            Washing-machine simulation driven by a state machine written in assembly.</p>
-                        <ul class="tags">
-                            <li>Assembly</li>
-                            <li>x86</li>
-                            <li>FSM</li>
-                        </ul>
-                        <a class="project-link" href="https://github.com/IkerLopDev/ASM_WASHING_MACHINE" target="_blank"
-                            rel="noreferrer">View source ↗</a>
-                    </div>
-                </article>
-
-                <!-- PRJ-02 -->
-                <article class="project-card" data-url="https://github.com/IkerLopDev/DOCKER_KUBERNETES_WEBAPP">
-                    <div class="project-thumb"><img src="./images/dockube.jpg"
-                            alt="Containerized web app running on Docker and Kubernetes" loading="lazy"></div>
-                    <div class="project-meta">
-                        <span class="part-no">PRJ-02</span>
-                        <h3>Docker / Kubernetes Web App</h3>
-                        <p data-esp="Web-app que demuestra contenedorización y orquestación con Docker y Kubernetes."
-                            data-eng="Web app demonstrating containerization and orchestration with Docker and Kubernetes.">
-                            Web app demonstrating containerization and orchestration with Docker and Kubernetes.</p>
-                        <ul class="tags">
-                            <li>Docker</li>
-                            <li>Kubernetes</li>
-                            <li>IaC</li>
-                        </ul>
-                        <a class="project-link" href="https://github.com/IkerLopDev/DOCKER_KUBERNETES_WEBAPP"
-                            target="_blank" rel="noreferrer">View source ↗</a>
-                    </div>
-                </article>
-
-                <!-- PRJ-03 -->
-                <article class="project-card" data-url="https://github.com/IkerLopDev/ANDROID_WEATHER_KOTLIN">
-                    <div class="project-thumb"><img src="./images/cf7fcb4a-9fed-443f-afb5-369eaba46a24.jpg"
-                            alt="Android weather application built with Kotlin" loading="lazy"></div>
-                    <div class="project-meta">
-                        <span class="part-no">PRJ-03</span>
-                        <h3>Android Weather App</h3>
-                        <p data-esp="Primer contacto con Android Studio y principios de arquitectura en Kotlin."
-                            data-eng="First dive into Android Studio and architectural principles, built in Kotlin.">
-                            First dive into Android Studio and architectural principles, built in Kotlin.</p>
-                        <ul class="tags">
-                            <li>Kotlin</li>
-                            <li>Android</li>
-                            <li>MVVM</li>
-                        </ul>
-                        <a class="project-link" href="https://github.com/IkerLopDev/ANDROID_WEATHER_KOTLIN"
-                            target="_blank" rel="noreferrer">View source ↗</a>
-                    </div>
-                </article>
-
-                <!-- PRJ-04 -->
-                <article class="project-card" data-url="https://github.com/IkerLopDev/SIEMENS_PLC_MULTISTATION">
-                    <div class="project-thumb"><img src="./images/plc_proy.jpg"
-                            alt="Siemens PLC industrial multi-station production line" loading="lazy"></div>
-                    <div class="project-meta">
-                        <span class="part-no">PRJ-04</span>
-                        <h3>Siemens PLC Multi-Station</h3>
-                        <p data-esp="Línea de producción con PLCs Siemens aplicando arquitectura de estados compleja."
-                            data-eng="Production line on Siemens PLCs applying a complex state architecture.">
-                            Production line on Siemens PLCs applying a complex state architecture.</p>
-                        <ul class="tags">
-                            <li>Siemens</li>
-                            <li>PLC</li>
-                            <li>TIA Portal</li>
-                        </ul>
-                        <a class="project-link" href="https://github.com/IkerLopDev/SIEMENS_PLC_MULTISTATION"
-                            target="_blank" rel="noreferrer">View source ↗</a>
-                    </div>
-                </article>
-
-                <!-- PRJ-05  Work in progress -->
-                <article class="project-card project-card--wip" aria-label="Project in development">
-                    <div class="project-thumb"><img src="./images/interrog.jpg" alt="" aria-hidden="true"
-                            loading="lazy"></div>
-                    <div class="project-meta">
-                        <span class="part-no">PRJ-05</span>
-                        <h3 data-esp="En desarrollo" data-eng="In development">In development</h3>
-                        <p class="redacted" data-esp="Clasificado — compilando el siguiente proyecto."
-                            data-eng="Classified — compiling the next build.">Classified — compiling the next build.</p>
-                        <ul class="tags">
-                            <li>WIP</li>
-                        </ul>
-                        <span class="project-link is-disabled" aria-disabled="true"
-                            data-esp="Próximamente" data-eng="Coming soon">Coming soon</span>
-                    </div>
-                </article>
+        <section id="homelab" data-floor="homelab" style="--bg: #2743ff; --ink: #fff">
+            <div class="copy">
+                <p class="when" data-es="Próximamente">Coming soon</p>
+                <h2 data-es="Un homelab que aún no existe">A homelab that doesn't exist yet</h2>
+                <p data-es="El último piso está en obras. El plan: un ThinkCentre M720q en casa con Kubernetes. Jellyfin para las pelis, Pi-hole para tragarse los anuncios y mis webs, que saldrán a internet por un VPS y un túnel, sin abrir puertos en el router.">
+                    The top floor is a building site. The plan: a ThinkCentre M720q at home running Kubernetes. Jellyfin for films, Pi-hole to
+                    swallow the ads, and my websites, reaching the internet through a VPS and a tunnel with no ports
+                    open on the router.</p>
+                <p data-es="Vacía un nodo y mira la tele. El DNS tiene dos réplicas y un PodDisruptionBudget, así que ni se entera. El vídeo tiene una, y la peli se para.">
+                    Drain a node and watch the TV. DNS has two replicas and a PodDisruptionBudget, so nobody notices.
+                    Video has one, and the film stops.</p>
+                <p class="small extra" data-es="Es una simulación con las reglas de Kubernetes para escalar y desalojar pods. De momento las practico con minilink, un acortador de URLs.">
+                    It's a simulation that follows Kubernetes' rules for scaling and evicting pods. For now I practise
+                    them on minilink, a URL shortener.</p>
+                <div class="try">
+                    <button type="button" data-action="traffic" data-es="Hazme viral">Make me go viral</button>
+                    <button type="button" data-action="drain" data-es="Vaciar un nodo">Drain a node</button>
+                    <output></output>
+                </div>
             </div>
         </section>
 
-        <!-- ================= ACHIEVEMENTS ================= -->
-        <section class="panel achievements" id="achievements" aria-labelledby="achHeading">
-            <div class="panel-head panel-head--row">
-                <div>
-                    <p class="eyebrow">§ 03 · ACHIEVEMENTS</p>
-                    <h2 id="achHeading" class="section-title" data-esp="Logros recientes" data-eng="Recent achievements">
-                        Recent achievements</h2>
-                </div>
-                <div class="scroll-controls">
-                    <button class="scroll-btn" id="scrollLeft" type="button" aria-label="Scroll left">&lt;</button>
-                    <button class="scroll-btn" id="scrollRight" type="button" aria-label="Scroll right">&gt;</button>
-                </div>
+        <section id="more" data-view="tower">
+            <div class="copy">
+                <h2 data-es="Lo que no cabía en la torre">What didn't fit in the tower</h2>
+                <dl>
+                    <dt data-es="Asegurar un aeropuerto">Securing an airport</dt>
+                    <dd data-es="Ocho máquinas virtuales con 802.1X, RadSec, port knocking y un guardián eBPF que mata procesos sospechosos. En grupo de cinco.">
+                        Eight virtual machines with 802.1X, RadSec, port knocking and an eBPF guard that kills suspicious
+                        processes. In a group of five.</dd>
+                    <dt>geoPisoDB</dt>
+                    <dd data-es="Mapa de habitaciones en Vitoria con MongoDB a pelo: 2dsphere, GridFS y agregaciones.">A
+                        room-hunting map of Vitoria on bare MongoDB: 2dsphere, GridFS and aggregations.</dd>
+                    <dt data-es="Red neuronal en Java">Neural network in Java</dt>
+                    <dd data-es="Neurona a neurona, sin librerías.">Neuron by neuron, no libraries.</dd>
+                    <dt>Rider</dt>
+                    <dd data-es="App Android para moteros, con Compose, Hilt y Firebase.">An Android app for bikers, with
+                        Compose, Hilt and Firebase.</dd>
+                </dl>
+                <p class="extra" data-es="Toca un piso para volver a él.">Click a floor to go back to it.</p>
             </div>
+        </section>
 
-            <!-- Example credentials — swap these for your real certifications -->
-            <div class="certifications" id="certificationsList" tabindex="0" aria-label="Certifications, scrollable">
-                <article class="cert-card">
-                    <span class="cert-no">CRT-01</span>
-                    <p class="cert-issuer">Docker</p>
-                    <h3 class="cert-name">Docker Foundations</h3>
-                    <p class="cert-meta">2024 · verified</p>
-                </article>
-                <article class="cert-card">
-                    <span class="cert-no">CRT-02</span>
-                    <p class="cert-issuer">The Linux Foundation</p>
-                    <h3 class="cert-name">Kubernetes — CKA</h3>
-                    <p class="cert-meta">2024 · verified</p>
-                </article>
-                <article class="cert-card">
-                    <span class="cert-no">CRT-03</span>
-                    <p class="cert-issuer">Cisco</p>
-                    <h3 class="cert-name">CCNA: Networking</h3>
-                    <p class="cert-meta">2023 · verified</p>
-                </article>
-                <article class="cert-card">
-                    <span class="cert-no">CRT-04</span>
-                    <p class="cert-issuer">AWS</p>
-                    <h3 class="cert-name">Cloud Practitioner</h3>
-                    <p class="cert-meta">2024 · verified</p>
-                </article>
+        <section id="contact" data-view="ending">
+            <div class="copy">
+                <h2 data-es="Y encima, lo que viene">And on top, what's next</h2>
+                <p data-es="Quiero llevar modelos a producción: LLMOps y MLOps, con Kubernetes y Terraform por debajo. Si andas en algo así, escríbeme.">
+                    I want to take models to production: LLMOps and MLOps, with Kubernetes and Terraform underneath. If
+                    you're into that, write to me.</p>
+                <p class="links">
+                    <a href="https://github.com/IkerLopDev" target="_blank" rel="noreferrer">GitHub</a>
+                    <a href="https://www.linkedin.com/in/iker-lopez-aldonza" target="_blank"
+                        rel="noreferrer">LinkedIn</a>
+                </p>
+                <p class="small extra" data-es="Ni imágenes ni modelos 3D: la escena es código escrito con Claude, más los datos reales del terreno.">
+                    No images and no 3D models: the scene is code written with Claude, plus the real terrain data.</p>
             </div>
         </section>
     </main>
-
-    <footer class="site-footer" role="contentinfo">
-        <span>© <span id="year">2026</span> Iker López</span>
-        <span class="footer-sep" aria-hidden="true">·</span>
-        <span data-esp="construido como una consola" data-eng="built as a console">built as a console</span>
-    </footer>
 </body>
 
 </html>
