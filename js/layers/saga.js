@@ -130,7 +130,8 @@ export default function saga() {
 	part('consul', mast, ...CONSUL);
 	const dish = at(solid(new THREE.TorusGeometry(0.5, 0.1, 12, 36), material('#ffffff')), 0, 1.25, 0);
 	mast.add(cylinder(0.14, 1.2, INK), dish, at(label('CONSUL', 1.9, 0.5, INK), 0, 0.02, 1.1));
-	const edges = [[1, 0, 9], [-1, 0, 9], [0, 1, 6], [0, -1, 6]].map(([x, z, d]) => new THREE.Plane(new THREE.Vector3(x, 0, z), d));
+	const border = [[1, 0, 9], [-1, 0, 9], [0, 1, 6], [0, -1, 6]].map(([x, z, d]) => new THREE.Plane(new THREE.Vector3(x, 0, z), d));
+	const edges = border.map((plane) => plane.clone());
 	const wave = at(new THREE.Mesh(
 		new THREE.RingGeometry(0.975, 1, 90).rotateX(-Math.PI / 2),
 		new THREE.MeshBasicMaterial({ color: '#ffffff', transparent: true, depthWrite: false, clippingPlanes: edges }),
@@ -401,6 +402,7 @@ export default function saga() {
 		group,
 
 		update(dt, time) {
+			edges.forEach((edge, i) => edge.copy(border[i]).applyMatrix4(group.matrixWorld)); // siguen al piso cuando gira
 			for (const timer of [...timers]) {
 				timer.seconds -= dt;
 				if (timer.seconds > 0) continue;

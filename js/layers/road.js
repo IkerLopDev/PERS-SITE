@@ -8,13 +8,15 @@ const SCALE = WIDTH / 14000; // la zona real mide 14 x 8 km
 const TALL = 4; // el relieve se exagera para que se lea
 const DEPTH = 8000 * SCALE;
 const SCAN_TIME = 8;
+const LEFT = new THREE.Vector3(-1, 0, 0);
+const RIGHT = new THREE.Vector3(1, 0, 0);
 
 export default function road() {
 	const group = new THREE.Group();
 
 	// El plano del barrido separa la nube de puntos de la malla
-	const scanned = new THREE.Plane(new THREE.Vector3(-1, 0, 0), -WIDTH);
-	const waiting = new THREE.Plane(new THREE.Vector3(1, 0, 0), WIDTH);
+	const scanned = new THREE.Plane(LEFT, -WIDTH);
+	const waiting = new THREE.Plane(RIGHT, WIDTH);
 
 	const plane = new THREE.Group();
 	const wings = at(box(0.5, 0.1, 3, '#ffffff', 0.05), 0, 0, 0);
@@ -111,19 +113,21 @@ export default function road() {
 		info = data;
 		car.visible = true;
 	}
-	fetch('./data/road.json').then((r) => r.json()).then(build);
+	const ready = fetch('./data/road.json').then((r) => r.json()).then(build);
 
 	const ahead = new THREE.Vector3();
 
 	return {
 		group,
+		ready,
 
 		update(dt) {
 			if (!path) return;
 			scan = Math.min(1, scan + dt / SCAN_TIME);
 			const x = (scan - 0.5) * (WIDTH + 1);
-			scanned.constant = x;
-			waiting.constant = -x;
+			// Los recortes van en coordenadas del mundo, así que siguen al piso cuando gira
+			scanned.set(LEFT, x).applyMatrix4(group.matrixWorld);
+			waiting.set(RIGHT, -x).applyMatrix4(group.matrixWorld);
 			plane.position.set(x, 4.5, 0);
 			plane.scale.setScalar(scan < 1 ? 1 : Math.max(0.001, plane.scale.x - dt * 3));
 

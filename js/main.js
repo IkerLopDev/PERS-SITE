@@ -3,7 +3,7 @@ import { box, smooth } from './shapes.js';
 import surface from './layers/surface.js';
 
 const SLAB = { w: 18, h: 0.8, d: 12 };
-const HOLD = 0.4; // parte de cada sección en la que la cámara se queda quieta
+const HOLD = 0.3; // parte de cada sección que se queda en el mismo piso
 const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 /* ---------- secciones: manda index.html, y las que llevan "hidden" no existen ---------- */
@@ -149,10 +149,16 @@ function placeCamera(p) {
 	const b = to.view;
 	const t = smooth((p - from.at) / (to.at - from.at));
 
-	const floorY = (v, n) => -(v.tower ? layers[n].depth : n * v.gap * viewHeight(v));
+	// A medio camino entre dos pisos la cámara se aleja y los pisos se juntan, para verlos a la vez
+	const hop = a === b || a.tower || b.tower ? 0 : Math.sin(Math.PI * t);
+	const alone = 1 - mix(a.tower ? 1 : 0, b.tower ? 1 : 0, t);
+	const focus = mix(a.layer, b.layer, t);
+
+	const floorY = (v, n) => -(v.tower ? layers[n].depth : n * v.gap * viewHeight(v) * (1 - (portrait ? 0.55 : 0.3) * hop));
 	const inView = (v, n) => (v.alone ? n === 0 : v.tower || Math.abs(n - v.layer) <= 1);
 	layers.forEach((layer, n) => {
 		layer.group.position.y = mix(floorY(a, n), floorY(b, n), t);
+		layer.group.rotation.y = (n - focus) * 0.6 * alone; // escalera de caracol: cada piso gira hasta encajar
 		// Solo se dibuja lo que puede entrar en pantalla
 		layer.group.visible = (t < 1 && inView(a, n)) || (t > 0 && inView(b, n));
 	});
@@ -163,7 +169,7 @@ function placeCamera(p) {
 	wipe.style.background = to.color;
 	wipe.style.transform = `translateY(${b.layer > a.layer ? missing : -missing}%)`;
 
-	const height = mix(viewHeight(a), viewHeight(b), t);
+	const height = mix(viewHeight(a), viewHeight(b), t) * (1 + (portrait ? 0.1 : 0.3) * hop);
 	const width = height * aspect;
 	const shiftX = portrait ? 0 : mix(a.side, b.side, t) * 0.165;
 	const shiftY = mix(a.shiftY, b.shiftY, t);
@@ -174,7 +180,8 @@ function placeCamera(p) {
 
 	const tilt = mix(a.el, b.el, t);
 	const el = THREE.MathUtils.degToRad(tilt - Math.abs(lean.y) * (tilt > 80 ? 14 : 3));
-	const az = THREE.MathUtils.degToRad(mix(a.az, b.az, t) - lean.x * (tilt > 80 ? 7 : 6));
+	const sway = reduced ? 0 : Math.sin(p * Math.PI) * 9; // un vaivén continuo, para que nunca se quede clavada
+	const az = THREE.MathUtils.degToRad(mix(a.az, b.az, t) + sway - lean.x * (tilt > 80 ? 7 : 6));
 	const target = sun.target.position.set(0, mix(floorY(a, a.layer) + a.lift, floorY(b, b.layer) + b.lift, t), 0);
 
 	// "up" calculado a mano para poder mirar justo desde arriba
@@ -247,17 +254,24 @@ function showStatus() {
 }
 
 const timer = new THREE.Clock();
-let progress = null;
+let soft = 0;
+let progress = 0;
 let time = 0;
 let frames = 0;
 let clickable = false;
+
+// Pintar una vez la torre entera deja la gráfica preparada; si no, la primera bajada da un tirón
+let cold = true;
+layers.forEach((layer) => layer.ready?.then(() => { cold = true; }));
 
 function frame() {
 	const dt = Math.min(timer.getDelta(), 1 / 20);
 	const goal = Math.min(sections.length - 1, scrollY / sections[0].offsetHeight);
 
-	if (reduced) progress = Math.floor(goal + 0.4);
-	else progress = progress === null ? goal : progress + (goal - progress) * (1 - Math.exp(-dt * 9));
+	// Dos suavizados seguidos: arranca y frena sin golpes aunque la rueda vaya a saltos
+	const ease = reduced || !frames ? 1 : 1 - Math.exp(-dt * 11);
+	soft += ((reduced ? Math.floor(goal + 0.4) : goal) - soft) * ease;
+	progress += (soft - progress) * ease;
 
 	const now = Math.round(goal - HOLD / 2);
 	if (now !== active && !reduced) layerOf(now)?.enter?.();
@@ -265,12 +279,21 @@ function frame() {
 	nav.hidden = active < 1;
 	navLinks.forEach((link, i) => link.toggleAttribute('aria-current', i === active - 1));
 
-	// Cada texto se va antes de que llegue el siguiente piso
+	// Cada texto se va antes de que llegue el siguiente piso, y entra línea a línea
 	copies.forEach((copy, i) => {
-		const away = goal - i;
+		const away = progress - i;
+		if (Math.abs(away) > 1) return;
 		copy.style.opacity = away < 0 ? 1.25 + away * 5 : 1 - (away - (i && HOLD)) * 5;
+		const late = Math.max(0, -away) * 130;
+		[...copy.children].forEach((line, k) => { line.style.transform = `translateY(${late * k}px)`; });
 	});
 
+	if (cold) {
+		cold = false;
+		placeCamera(0.58);
+		renderer.shadowMap.needsUpdate = true;
+		renderer.render(scene, camera);
+	}
 	if (!reduced && Math.abs(mouse.x) <= 1) lean.lerp(mouse, Math.min(1, dt * 4));
 	placeCamera(progress);
 

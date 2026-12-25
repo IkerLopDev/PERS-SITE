@@ -35,36 +35,34 @@ export default function model() {
 		group.add(mesh);
 	});
 
-	const atlas = document.createElement('canvas');
-	atlas.width = CELL.w * COLS;
-	atlas.height = CELL.h * COLS;
-	const ctx = atlas.getContext('2d');
-	ctx.textAlign = 'center';
-	ctx.textBaseline = 'middle';
-	const map = new THREE.CanvasTexture(atlas);
-	map.colorSpace = THREE.SRGBColorSpace;
-	map.anisotropy = 8;
-	const ink = new THREE.MeshBasicMaterial({ map, transparent: true, depthWrite: false });
-	const faces = Array.from({ length: CONTEXT }, (_, i) => {
-		const geo = new THREE.PlaneGeometry(1.9, 1.19).rotateX(-Math.PI / 2);
-		const uv = geo.attributes.uv;
-		for (let k = 0; k < 4; k++) {
-			uv.setXY(k, ((i % COLS) + uv.getX(k)) / COLS, 1 - (Math.floor(i / COLS) + 1 - uv.getY(k)) / COLS);
-		}
-		const face = new THREE.Mesh(geo, ink);
+	// Cada tecla tiene su propia imagen, para subir a la gráfica solo la que cambia
+	const faces = Array.from({ length: CONTEXT }, () => {
+		const canvas = document.createElement('canvas');
+		canvas.width = CELL.w;
+		canvas.height = CELL.h;
+		const map = new THREE.CanvasTexture(canvas);
+		map.colorSpace = THREE.SRGBColorSpace;
+		map.anisotropy = 8;
+		const face = new THREE.Mesh(
+			new THREE.PlaneGeometry(1.9, 1.19).rotateX(-Math.PI / 2),
+			new THREE.MeshBasicMaterial({ map, transparent: true, depthWrite: false }),
+		);
 		group.add(face);
 		return face;
 	});
 
-	function write(i, text) {
-		const x = (i % COLS) * CELL.w;
-		const y = Math.floor(i / COLS) * CELL.h;
-		ctx.clearRect(x, y, CELL.w, CELL.h);
+	function write(face, text) {
+		const { map } = face.material;
+		const ctx = map.image.getContext('2d');
+		ctx.clearRect(0, 0, CELL.w, CELL.h);
+		ctx.textAlign = 'center';
+		ctx.textBaseline = 'middle';
 		let size = 84;
 		do ctx.font = `750 ${size -= 4}px Archivo, sans-serif`;
 		while (ctx.measureText(text).width > CELL.w - 24);
 		ctx.fillStyle = '#16131a';
-		ctx.fillText(text, x + CELL.w / 2, y + CELL.h / 2);
+		ctx.fillText(text, CELL.w / 2, CELL.h / 2);
+		map.needsUpdate = true;
 	}
 
 	let gpt = null;
@@ -84,7 +82,6 @@ export default function model() {
 		sequence = [];
 		pending = ids;
 		speech = ids.map(readable).join('');
-		ctx.clearRect(0, 0, atlas.width, atlas.height);
 		goals.forEach((g) => g.fill(0));
 	}
 
@@ -98,8 +95,7 @@ export default function model() {
 		const step = gpt.step(id);
 		logits = step.logits;
 		step.attention.forEach((scores, h) => goals[h].set(scores));
-		write(position, id === EOS ? '¶' : readable(id).trim());
-		map.needsUpdate = true;
+		write(faces[position], id === EOS ? '¶' : readable(id).trim());
 		if (fresh) speech += readable(id);
 
 		const odds = softmax(logits);
@@ -152,6 +148,7 @@ export default function model() {
 				});
 				keys.setMatrixAt(i, matrix.makeTranslation(x, y, z));
 				keys.setColorAt(i, i >= sequence.length ? idle : i === sequence.length - 1 ? current : used);
+				faces[i].visible = i < sequence.length;
 				faces[i].position.set(x, y + 0.4, z);
 			}
 			[keys, ...columns].forEach((mesh) => { mesh.instanceMatrix.needsUpdate = true; });
